@@ -531,8 +531,10 @@ object SearchLinksTarget {
 object SettingsTarget {
     fun hasRequiredPermissions(context: Context, intent: Intent): Boolean {
         val packageManager = context.packageManager
-        val resolveInfo = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-        return resolveInfo?.activityInfo?.exported == true
+        val activityInfo = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo ?: return false
+        val permission = activityInfo.permission
+        return activityInfo.exported &&
+            (permission == null || context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED)
     }
 
     fun formatSettingTitle(rawTitle: String?): String {
